@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { Navigate } from "react-router";
 import { AuthContext } from "../contexts/authContext";
-import { Container, Typography, TextField, Button, Stack } from "@mui/material";
+import { Container, Typography, TextField, Button, Stack, Alert } from "@mui/material";
 
 const SignUpPage = () => {
   const context = useContext(AuthContext);
@@ -9,14 +9,21 @@ const SignUpPage = () => {
   const [password, setPassword] = useState("");
   const [passwordAgain, setPasswordAgain] = useState("");
   const [registered, setRegistered] = useState(false);
+  const [error, setError] = useState("");
 
   const register = async () => {
-    let passwordRegEx = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
-    const validPassword = passwordRegEx.test(password);
-
-    if (validPassword && password === passwordAgain) {
-      let result = await context.register(userName, password);
-      setRegistered(result);
+    setError("");
+    if (password !== passwordAgain) {
+      setError("Passwords do not match.");
+      return;
+    }
+    // Password rules are checked by the API; its message is shown below.
+    try {
+      const result = await context.register(userName, password);
+      if (result.success) setRegistered(true);
+      else setError(result.msg);
+    } catch {
+      setError("Cannot reach the server. Please try again later.");
     }
   };
 
@@ -63,6 +70,8 @@ const SignUpPage = () => {
             setPasswordAgain(e.target.value);
           }}
         />
+
+        {error && <Alert severity="error">{error}</Alert>}
 
         <Button variant="contained" onClick={register}>
           Register

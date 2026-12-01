@@ -2,16 +2,23 @@ import { useContext, useState } from "react";
 import { Navigate, useLocation } from "react-router";
 import { AuthContext } from "../contexts/authContext";
 import { Link } from "react-router";
-import { Container, Typography, TextField, Button, Stack } from "@mui/material";
+import { Container, Typography, TextField, Button, Stack, Alert } from "@mui/material";
 
 const LoginPage = () => {
     const context = useContext(AuthContext);
 
     const [userName, setUserName] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
 
-    const login = () => {
-        context.authenticate(userName, password);
+    const login = async () => {
+        setError("");
+        try {
+            const result = await context.authenticate(userName, password);
+            if (!result.token) setError(result.msg);
+        } catch {
+            setError("Cannot reach the server. Please try again later.");
+        }
     };
 
     let location = useLocation();
@@ -50,6 +57,8 @@ const LoginPage = () => {
                         setPassword(e.target.value);
                     }}
                 />
+
+                {error && <Alert severity="error">{error}</Alert>}
 
                 <Button variant="contained" onClick={login}>
                     Log in
