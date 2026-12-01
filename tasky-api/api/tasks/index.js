@@ -4,11 +4,9 @@ import asyncHandler from 'express-async-handler';
 
 const router = express.Router(); // eslint-disable-line
 
-// Get all tasks
-// Get all tasks
-// Get a user's tasks
-router.get('/user/:uid', async (req, res) => {
-    const tasks = await Task.find({ userId: `${req.params.uid}`});
+// Get the logged-in user's tasks
+router.get('/', async (req, res) => {
+    const tasks = await Task.find({ userId: req.user._id });
     res.status(200).json(tasks);
 });
 
@@ -16,7 +14,7 @@ router.get('/user/:uid', async (req, res) => {
 
 // create a task
 router.post('/', asyncHandler(async (req, res) => {
-    const task = await Task(req.body).save();
+    const task = await Task({ ...req.body, userId: req.user._id }).save();
     res.status(201).json(task);
 }));
 
@@ -25,6 +23,7 @@ router.put('/:id', async (req, res) => {
     if (req.body._id) delete req.body._id;
     const result = await Task.updateOne({
         _id: req.params.id,
+        userId: req.user._id,
     }, req.body);
     if (result.matchedCount) {
         res.status(200).json({ code:200, msg: 'Task Updated Successfully' });
@@ -37,6 +36,7 @@ router.put('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
     const result = await Task.deleteOne({
         _id: req.params.id,
+        userId: req.user._id,
     });
     if (result.deletedCount) {
         res.status(204).json();
