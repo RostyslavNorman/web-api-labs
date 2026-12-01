@@ -4,9 +4,10 @@ import asyncHandler from 'express-async-handler';
 
 const router = express.Router(); // eslint-disable-line
 
-// Get the logged-in user's tasks
+// Get a user's tasks
 router.get('/', async (req, res) => {
-    const tasks = await Task.find({ userId: req.user._id });
+    console.log(req.user);
+    const tasks = await Task.find({ userId: `${req.user._id}`});
     res.status(200).json(tasks);
 });
 
@@ -14,7 +15,9 @@ router.get('/', async (req, res) => {
 
 // create a task
 router.post('/', asyncHandler(async (req, res) => {
-    const task = await Task({ ...req.body, userId: req.user._id }).save();
+    const newTask = req.body;
+    newTask.userId = req.user._id;
+    const task = await Task(newTask).save();
     res.status(201).json(task);
 }));
 
