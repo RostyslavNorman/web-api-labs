@@ -54,6 +54,14 @@ const Task = (props) => {
                         >
                             Due: {props.deadline}
                         </Typography>
+                        <Typography
+                            component="p"
+                            variant="subtitle2"
+                            color="text.primary"
+                            sx={{ ml: 2 }}
+                        >
+                            Priority: {props.priority}
+                        </Typography>
                     </Box>
 
                     <Typography
